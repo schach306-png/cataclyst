@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coexist - Wildlife Emergency Voice Agent</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <div class="logo-title">
+        <h1>COEXIST AI</h1>
+        <p>Human-Wildlife Conflict Hotline</p>
+      </div>
+    </div>
+    <div class="system-status">
+      <div class="status-dot"></div>
+      <span>Hotline Server: Active</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Left Column: Phone Simulator -->
+    <div class="simulator-column">
+      <div class="phone-shell">
+        <div class="phone-notch-container">
+          <span id="phone-time">14:30</span>
+          <div class="phone-notch"></div>
+          <div class="phone-status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <div class="phone-screen">
+          <!-- State Overlay: Ringing / Connect screen -->
+          <div class="phone-state-screen" id="idle-screen">
+            <button class="emergency-btn" id="start-call-btn">
+              <i class="fa-solid fa-phone-flip" style="font-size: 1.75rem;"></i>
+              <span>CALL</span>
+            </button>
+            <h3 class="phone-state-title">Emergency Hotline</h3>
+            <p class="phone-state-sub">Tap button to simulate an emergency call to Wildlife Rescue services.</p>
+          </div>
+
+          <!-- Active Call Screen -->
+          <div class="call-header">
+            <h2 class="caller-id">WILDLIFE RESCUE</h2>
+            <span class="call-subtitle" id="call-status">Dialing...</span>
+            <span class="call-timer" id="call-timer-display">00:00</span>
+          </div>
+
+          <div class="avatar-visualizer-container">
+            <div class="pulse-ring pulsing" id="ring-1"></div>
+            <div class="pulse-ring-2 pulsing" id="ring-2"></div>
+            <div class="caller-avatar">
+              <i class="fa-solid fa-headset" id="avatar-icon"></i>
+            </div>
+          </div>
+
+          <!-- Real-time visualizer wave -->
+          <div class="visualizer-pane">
+            <div class="visualizer-label">
+              <span id="visualizer-party">Mic Inactive</span>
+              <span>Visualizer</span>
+            </div>
+            <div class="waveform" id="waveform-display">
+              <!-- 15 visualizer bars scaled dynamically by audio level -->
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+          </div>
+
+          <!-- Keypad Panel (Displayed in language selection phase) -->
+          <div class="keypad-grid" id="dialpad">
+            <button class="key-btn" data-digit="1">
+              <span class="key-num">1</span>
+              <span class="key-letters">EN</span>
+            </button>
+            <button class="key-btn" data-digit="2">
+              <span class="key-num">2</span>
+              <span class="key-letters">हिंदी</span>
+            </button>
+            <button class="key-btn" data-digit="3">
+              <span class="key-num">3</span>
+              <span class="key-letters">বাংলা</span>
+            </button>
+            <button class="key-btn" data-digit="4">
+              <span class="key-num">4</span>
+              <span class="key-letters">ghi</span>
+            </button>
+            <button class="key-btn" data-digit="5">
+              <span class="key-num">5</span>
+              <span class="key-letters">jkl</span>
+            </button>
+            <button class="key-btn" data-digit="6">
+              <span class="key-num">6</span>
+              <span class="key-letters">mno</span>
+            </button>
+            <button class="key-btn" data-digit="7">
+              <span class="key-num">7</span>
+              <span class="key-letters">pqrs</span>
+            </button>
+            <button class="key-btn" data-digit="8">
+              <span class="key-num">8</span>
+              <span class="key-letters">tuv</span>
+            </button>
+            <button class="key-btn" data-digit="9">
+              <span class="key-num">9</span>
+              <span class="key-letters">wxyz</span>
+            </button>
+            <button class="key-btn" data-digit="*">
+              <span class="key-num">*</span>
+              <span class="key-letters"></span>
+            </button>
+            <button class="key-btn" data-digit="0">
+              <span class="key-num">0</span>
+              <span class="key-letters">+</span>
+            </button>
+            <button class="key-btn" data-digit="#">
+              <span class="key-num">#</span>
+              <span class="key-letters"></span>
+            </button>
+          </div>
+
+          <!-- Bottom call action controls -->
+          <div class="call-actions">
+            <button class="control-btn" id="mute-btn" title="Mute Microphone">
+              <i class="fa-solid fa-microphone-slash"></i>
+            </button>
+            <button class="control-btn end-call-btn" id="end-call-btn" title="End Call">
+              <i class="fa-solid fa-phone-slash"></i>
+            </button>
+            <button class="control-btn active" id="speaker-btn" title="Toggle Speaker">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Developer Dashboard -->
+    <div class="dashboard-column">
+      
+      <!-- Primary dashboard terminal -->
+      <div class="dashboard-panel expanded">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-terminal"></i>
+            <span>Wildlife Operator Dashboard</span>
+          </div>
+          <div class="system-status" style="background: rgba(59, 130, 246, 0.08); border-color: rgba(59, 130, 246, 0.2);">
+            <i class="fa-solid fa-satellite" style="color: var(--color-accent);"></i>
+            <span style="color: #93c5fd;">Active Incident Tracker</span>
+          </div>
+        </div>
+
+        <!-- Dashboard tabs header -->
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="live-panel">Live Telemetry & Logs</button>
+          <button class="tab-btn" data-tab="code-panel">Embed & Integrate</button>
+          <button class="tab-btn" data-tab="guide-panel">Guides & Testing</button>
+        </div>
+
+        <!-- TAB 1: LIVE DATA & TELEMETRY -->
+        <div class="tab-content active" id="live-panel">
+          <!-- Realtime telemetry cards -->
+          <div class="telemetry-grid">
+            <div class="telemetry-card">
+              <span class="telemetry-label">Active Language</span>
+              <span class="telemetry-value" id="val-lang">Waiting...</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-label">Spotted Animal</span>
+              <span class="telemetry-value" id="val-animal">None</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-label">Location / Area</span>
+              <span class="telemetry-value" id="val-location">Tracking...</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-label">Threat Level</span>
+              <span class="telemetry-value value-alert-low" id="val-threat">Low</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-label">Caller Safety</span>
+              <span class="telemetry-value" id="val-safety">Unknown</span>
+            </div>
+          </div>
+
+          <!-- Live Scrolling transcript area -->
+          <div class="panel-header" style="margin-bottom: 0.5rem;">
+            <span class="telemetry-label" style="font-size: 0.8rem;">Live Conversation Transcript</span>
+          </div>
+          <div class="transcript-area" id="transcript-pane">
+            <div class="chat-bubble system">
+              System: Hotline offline. Click the red CALL button to connect.
+            </div>
+          </div>
+
+          <!-- Agent configuration bar -->
+          <div class="settings-bar">
+            <div class="setting-group">
+              <label for="agent-mode">AI Engine:</label>
+              <select id="agent-mode">
+                <option value="local">Local script (Free, Offline)</option>
+                <option value="gemini">Gemini 1.5 Flash (Dynamic LLM)</option>
+              </select>
+            </div>
+            <div class="setting-group" id="api-key-container" style="display: none; flex: 1; min-width: 200px;">
+              <label for="api-key">Gemini Key:</label>
+              <input type="password" id="api-key" placeholder="Paste AI Studio Key..." style="flex: 1; min-width: 120px;">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: INTEGRATION CODE -->
+        <div class="tab-content" id="code-panel">
+          <div class="panel-header" style="margin-bottom: 0.5rem;">
+            <span class="telemetry-label" style="font-size: 0.8rem;">Embed Widget (HTML, CSS & JS)</span>
+          </div>
+          <div class="code-wrapper">
+            <button class="copy-btn" id="btn-copy-code">Copy Code</button>
+            <code class="code-block" id="embed-code-snippet">
+&lt;!-- Include this in your HTML body --&gt;
+&lt;div id="rescue-hotline-container"&gt;&lt;/div&gt;
+
+&lt;!-- Core script to initialize floating emergency button --&gt;
+&lt;script&gt;
+class WildlifeVoiceAgent {
+  constructor(apiKey) {
+    this.apiKey = apiKey;
+    this.audioContext = null;
+    this.recognition = null;
+    this.synthesis = window.speechSynthesis;
+    this.lang = 'en';
+  }
+  
+  startCall() {
+    this.recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    this.recognition.lang = 'en-US';
+    this.recognition.start();
+    
+    this.recognition.onresult = (event) => {
+      const text = event.results[0][0].transcript;
+      this.handleInput(text);
+    };
+  }
+  
+  speak(text) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    this.synthesis.speak(utterance);
+  }
+  
+  handleInput(text) {
+    // Process input local or via backend/Gemini API
+    console.log("User Spoke:", text);
+    this.speak("Forest rescue has been alerted and is on their way.");
+  }
+}
+&lt;/script&gt;</code>
+          </div>
+        </div>
+
+        <!-- TAB 3: GUIDES & TESTING -->
+        <div class="tab-content" id="guide-panel">
+          <div class="guide-container">
+            <div class="guide-step">
+              <h4>1. How to Test Language Confirmation</h4>
+              <p>Place the call. The agent will prompt you in 3 languages sequentially. Select a language by:</p>
+              <ul>
+                <li>Pressing the keypad numbers <strong>1 (English)</strong>, <strong>2 (Hindi)</strong>, or <strong>3 (Bengali)</strong>.</li>
+                <li>Or verbally say <strong>"English"</strong>, <strong>"Hindi"</strong>, or <strong>"Bengali" / "Bangla"</strong>.</li>
+              </ul>
+            </div>
+            
+            <div class="guide-step">
+              <h4>2. Test Emergency Animal Scenarios</h4>
+              <p>Once connected, state your issue. The local rule engine triggers specific, verified advice for keywords:</p>
+              <ul>
+                <li><strong>English</strong>: Try saying "There is an elephant in my fields" or "I see a snake inside my room".</li>
+                <li><strong>Hindi</strong>: Try saying "हमारे गांव में तेंदुआ आ गया है" (A leopard came to our village) or "कमरे में सांप है" (Snake in the room).</li>
+                <li><strong>Bengali</strong>: Try saying "আমাদের খামারে হাতি এসেছে" (Elephant came to our farm) or "বাড়িতে সাপ ঢুকেছে" (Snake entered house).</li>
+              </ul>
+            </div>
+
+            <div class="guide-step">
+              <h4>3. Browser Compatibility</h4>
+              <p>This voice agent simulator uses standard HTML5 Web Speech interfaces. Works natively in:</p>
+              <ul>
+                <li><strong>Google Chrome</strong> (Best experience - cloud engines render natural language accents).</li>
+                <li><strong>Microsoft Edge</strong> (Excellent multi-language TTS and STT support).</li>
+                <li><strong>Safari</strong> (Supports speech synthesis; speech recognition requires iOS/macOS system dictation enabled).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sound Effects Synthesis Script -->
+  <script src="sound_effects.js"></script>
+  <!-- Calling Agent logic Script -->
+  <script src="agent.js"></script>
+
+  <!-- Page Controller Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set current clock time in smartphone notch bar
+      const updateClock = () => {
+        const now = new Date();
+        document.getElementById('phone-time').innerText = 
+          String(now.getHours()).padStart(2, '0') + ':' + 
+          String(now.getMinutes()).padStart(2, '0');
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Initialize Sound and Agent Instances
+      const sounds = new SoundEffects();
+      const agent = new EmergencyAgent(sounds);
+
+      // DOM Cache
+      const idleScreen = document.getElementById('idle-screen');
+      const startCallBtn = document.getElementById('start-call-btn');
+      const endCallBtn = document.getElementById('end-call-btn');
+      const muteBtn = document.getElementById('mute-btn');
+      const speakerBtn = document.getElementById('speaker-btn');
+      const dialpad = document.getElementById('dialpad');
+      const callStatus = document.getElementById('call-status');
+      const callTimerDisplay = document.getElementById('call-timer-display');
+      const transcriptPane = document.getElementById('transcript-pane');
+      const valLang = document.getElementById('val-lang');
+      const valAnimal = document.getElementById('val-animal');
+      const valLocation = document.getElementById('val-location');
+      const valThreat = document.getElementById('val-threat');
+      const valSafety = document.getElementById('val-safety');
+      const agentModeSelect = document.getElementById('agent-mode');
+      const apiKeyInput = document.getElementById('api-key');
+      const apiKeyContainer = document.getElementById('api-key-container');
+      const visualizerParty = document.getElementById('visualizer-party');
+      const ring1 = document.getElementById('ring-1');
+      const ring2 = document.getElementById('ring-2');
+
+      const waveBars = document.querySelectorAll('.wave-bar');
+
+      // Populate API Key if saved
+      if (agent.geminiApiKey) {
+        apiKeyInput.value = agent.geminiApiKey;
+      }
+
+      // Bind Call State Machine actions
+      startCallBtn.addEventListener('click', () => {
+        agent.startCall();
+      });
+
+      endCallBtn.addEventListener('click', () => {
+        agent.endCall();
+      });
+
+      muteBtn.addEventListener('click', () => {
+        const muted = agent.toggleMute();
+        if (muted) {
+          muteBtn.classList.add('active');
+        } else {
+          muteBtn.classList.remove('active');
+        }
+      });
+
+      speakerBtn.addEventListener('click', () => {
+        const speakerOn = agent.toggleSpeaker();
+        if (speakerOn) {
+          speakerBtn.classList.add('active');
+          speakerBtn.querySelector('i').className = 'fa-solid fa-volume-high';
+        } else {
+          speakerBtn.classList.remove('active');
+          speakerBtn.querySelector('i').className = 'fa-solid fa-volume-xmark';
+        }
+      });
+
+      // Bind Dialpad Buttons
+      document.querySelectorAll('.key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const digit = btn.getAttribute('data-digit');
+          agent.pressDialpad(digit);
+        });
+      });
+
+      // Settings Change bindings
+      agentModeSelect.addEventListener('change', () => {
+        const mode = agentModeSelect.value;
+        agent.setMode(mode);
+        if (mode === 'gemini') {
+          apiKeyContainer.style.display = 'flex';
+        } else {
+          apiKeyContainer.style.display = 'none';
+        }
+      });
+
+      apiKeyInput.addEventListener('input', () => {
+        agent.setApiKey(apiKeyInput.value);
+      });
+
+      // Dashboard Tabs switching
+      document.querySelectorAll('.tab-btn').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => {
+          // Remove active classes
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+          // Add active classes
+          tabBtn.classList.add('active');
+          const targetTabId = tabBtn.getAttribute('data-tab');
+          document.getElementById(targetTabId).classList.add('active');
+        });
+      });
+
+      // Copy code snippet helper
+      const copyBtn = document.getElementById('btn-copy-code');
+      copyBtn.addEventListener('click', () => {
+        const codeText = document.getElementById('embed-code-snippet').innerText;
+        navigator.clipboard.writeText(codeText).then(() => {
+          copyBtn.innerText = 'Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.innerText = 'Copy Code';
+            copyBtn.classList.remove('copied');
+          }, 2000);
+        });
+      });
+
+      // --- Agent Callbacks Integration ---
+      
+      // Update Call State display
+      agent.onStateChange = (state) => {
+        if (state === 'IDLE') {
+          idleScreen.classList.remove('hidden');
+          callStatus.innerText = 'Dialing...';
+          callTimerDisplay.innerText = '00:00';
+          dialpad.classList.add('hidden');
+          ring1.className = 'pulse-ring';
+          ring2.className = 'pulse-ring-2';
+          muteBtn.classList.remove('active');
+        } 
+        else if (state === 'RINGING') {
+          idleScreen.classList.add('hidden');
+          callStatus.innerText = 'Ringing...';
+          dialpad.classList.add('hidden');
+          ring1.className = 'pulse-ring pulsing';
+          ring2.className = 'pulse-ring-2 pulsing';
+        } 
+        else if (state === 'LANG_SELECT') {
+          callStatus.innerText = 'Select Language';
+          dialpad.classList.remove('hidden');
+          ring1.className = 'pulse-ring';
+          ring2.className = 'pulse-ring-2';
+        } 
+        else if (state === 'CONNECTED') {
+          callStatus.innerText = 'Connected';
+          dialpad.classList.add('hidden');
+          ring1.className = 'pulse-ring pulsing';
+          ring2.className = 'pulse-ring-2 pulsing';
+        }
+      };
+
+      // Timer Display Tick
+      agent.onTimerTick = (timeStr) => {
+        callTimerDisplay.innerText = timeStr;
+      };
+
+      // Transcript feed additions
+      agent.onTranscriptAdd = (sender, text, isSystem = false) => {
+        // Filter out "Listening..." status indicators from piling up in chat transcript 
+        if (isSystem && text === 'Listening...') {
+          visualizerParty.innerText = agent.isMuted ? 'Muted' : 'Listening...';
+          return;
+        }
+        
+        const bubble = document.createElement('div');
+        if (isSystem) {
+          bubble.className = 'chat-bubble system';
+          bubble.innerText = text;
+        } else {
+          const lowerSender = sender.toLowerCase();
+          bubble.className = `chat-bubble ${lowerSender === 'you' ? 'user' : 'agent'}`;
+          
+          const senderSpan = document.createElement('span');
+          senderSpan.className = 'bubble-sender';
+          senderSpan.innerText = sender;
+          
+          const textNode = document.createTextNode(text);
+          bubble.appendChild(senderSpan);
+          bubble.appendChild(textNode);
+        }
+
+        transcriptPane.appendChild(bubble);
+        transcriptPane.scrollTop = transcriptPane.scrollHeight;
+      };
+
+      // Telemetry variables changes
+      agent.onTelemetryUpdate = (key, value) => {
+        if (key === 'language') valLang.innerText = value;
+        if (key === 'animal') {
+          valAnimal.innerText = value;
+          if (value !== 'None') {
+            valAnimal.style.color = 'var(--color-warning)';
+          } else {
+            valAnimal.style.color = '';
+          }
+        }
+        if (key === 'location') valLocation.innerText = value;
+        if (key === 'threat') {
+          valThreat.innerText = value;
+          valThreat.className = 'telemetry-value';
+          if (value === 'Low') valThreat.classList.add('value-alert-low');
+          if (value === 'Medium') valThreat.classList.add('value-alert-medium');
+          if (value === 'High' || value === 'Critical') valThreat.classList.add('value-alert-high');
+        }
+        if (key === 'safety') {
+          valSafety.innerText = value;
+          valSafety.style.color = '';
+          if (value === 'Safe') valSafety.style.color = 'var(--color-success)';
+          if (value === 'Vulnerable') valSafety.style.color = 'var(--color-warning)';
+          if (value === 'Danger') valSafety.style.color = 'var(--color-danger)';
+        }
+      };
+
+      // Voice Visualizer waveforms scaling
+      agent.onAudioLevelChange = (level, isUser) => {
+        if (level === 0) {
+          waveBars.forEach(bar => {
+            bar.style.height = '6px';
+            bar.classList.remove('speaking');
+          });
+          visualizerParty.innerText = agent.state === 'CONNECTED' ? 'Listening...' : 'Mic Inactive';
+          return;
+        }
+
+        visualizerParty.innerText = isUser ? 'User Speaking' : 'Agent Speaking';
+
+        waveBars.forEach((bar, index) => {
+          // Render a clean sine distribution shape peaking in middle of the 15 bars
+          const factor = Math.sin((index / 14) * Math.PI);
+          const rawHeight = 6 + (level * factor * 0.7) + (Math.random() * 4);
+          const finalHeight = Math.min(Math.max(rawHeight, 6), 48);
+          
+          bar.style.height = `${finalHeight}px`;
+
+          if (isUser) {
+            bar.classList.remove('speaking');
+          } else {
+            bar.classList.add('speaking');
+          }
+        });
+      };
+    });
+  </script>
+</body>
+</html>
